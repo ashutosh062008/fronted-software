@@ -1,0 +1,200 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-users text-indigo"></i> Applicant Tracking System (ATS)</h1>
+      <p class="page-subtitle">Review candidate resumes, advance interview stages, record round scores, and submit final lists.</p>
+    </div>
+
+    <!-- Top Action Buttons -->
+    <div style="display:flex; gap:10px;">
+      <a ng-href="{{getExportUrl()}}" target="_blank" class="btn btn-secondary">
+        <i class="fa-solid fa-file-csv text-emerald"></i> Export Applicants CSV
+      </a>
+      <button class="btn btn-success" ng-click="openSubmitFinalListModal()" ng-disabled="applicants.length === 0">
+        <i class="fa-solid fa-paper-plane"></i> Submit Final List to TPO
+      </button>
+    </div>
+  </div>
+
+  <!-- Drive Selector & Filters Bar -->
+  <div class="card" style="padding:16px 20px; margin-bottom:24px;">
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; align-items:center;">
+      <div>
+        <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">SELECT RECRUITMENT DRIVE:</label>
+        <select class="form-control" ng-model="selectedDrive" ng-options="d.jobRole for d in drives" ng-change="loadApplicants()">
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">SEARCH CANDIDATE:</label>
+        <input type="text" class="form-control" ng-model="filterParams.keyword" ng-change="loadApplicants()" placeholder="Name or Roll No..." />
+      </div>
+
+      <div>
+        <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">BRANCH:</label>
+        <select class="form-control" ng-model="filterParams.branch" ng-change="loadApplicants()">
+          <option value="">All Branches</option>
+          <option value="CSE">CSE</option>
+          <option value="ECE">ECE</option>
+          <option value="IT">IT</option>
+          <option value="ME">ME</option>
+          <option value="CE">CE</option>
+          <option value="EEE">EEE</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">STAGE / STATUS:</label>
+        <select class="form-control" ng-model="filterParams.status" ng-change="loadApplicants()">
+          <option value="">All Stages</option>
+          <option value="APPLIED">Applied</option>
+          <option value="SHORTLISTED">Shortlisted</option>
+          <option value="INTERVIEW_SCHEDULED">Interviewing</option>
+          <option value="SELECTED">Selected</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Applicants Table -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fa-solid fa-user-check text-indigo"></i> Candidates ({{applicants.length}})
+      </div>
+    </div>
+
+    <div ng-if="applicants.length === 0" style="text-align:center; padding:48px; color:var(--text-muted);">
+      <i class="fa-solid fa-users-slash" style="font-size:2.5rem; margin-bottom:12px; opacity:0.5;"></i>
+      <div>No applicants match the current drive or filter criteria.</div>
+    </div>
+
+    <div class="table-responsive" ng-if="applicants.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Branch & Batch</th>
+            <th>CGPA & Backlogs</th>
+            <th>Resume</th>
+            <th>Stage Status</th>
+            <th>Recruiter Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="a in applicants">
+            <td>
+              <div style="font-weight:700; font-size:0.92rem;">{{a.studentName || (a.student && a.student.name)}}</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Roll: {{a.rollNo || (a.student && a.student.rollNo)}}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">{{a.branch || (a.student && a.student.branch)}}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">Batch of {{a.gradYear || 2026}}</div>
+            </td>
+            <td>
+              <strong style="color:var(--primary);">{{a.cgpa || (a.student && a.student.cgpa)}}</strong> CGPA
+              <div style="font-size:0.75rem;" ng-class="(a.activeBacklogs || 0) > 0 ? 'text-danger' : 'text-muted'">
+                {{a.activeBacklogs || 0}} Backlogs
+              </div>
+            </td>
+            <td>
+              <a ng-if="a.resumePath" ng-href="{{getResumeUrl(a.resumePath)}}" target="_blank" class="btn btn-outline-primary btn-sm">
+                <i class="fa-solid fa-file-pdf"></i> View Resume
+              </a>
+              <span ng-if="!a.resumePath" class="text-muted" style="font-size:0.75rem;">No Resume</span>
+            </td>
+            <td>
+              <span class="badge" ng-class="{
+                'badge-green': a.status === 'SELECTED' || a.status === 'OFFERED',
+                'badge-blue': a.status === 'SHORTLISTED' || a.status === 'INTERVIEW_SCHEDULED',
+                'badge-indigo': a.status === 'APPLIED',
+                'badge-red': a.status === 'REJECTED' || a.status === 'WITHDRAWN'
+              }">{{a.status}}</span>
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <!-- Advance Stage Buttons -->
+                <button class="btn btn-secondary btn-sm" ng-if="a.status === 'APPLIED'" ng-click="updateStatus(a, 'SHORTLISTED')" title="Shortlist candidate">
+                  <i class="fa-solid fa-user-check text-indigo"></i> Shortlist
+                </button>
+                <button class="btn btn-secondary btn-sm" ng-if="a.status === 'SHORTLISTED'" ng-click="updateStatus(a, 'INTERVIEW_SCHEDULED')" title="Advance to Interview">
+                  <i class="fa-solid fa-calendar-check text-sky"></i> Schedule Interview
+                </button>
+                <button class="btn btn-success btn-sm" ng-if="a.status === 'INTERVIEW_SCHEDULED'" ng-click="updateStatus(a, 'SELECTED')" title="Mark as Selected">
+                  <i class="fa-solid fa-trophy"></i> Select
+                </button>
+                <button class="btn btn-danger btn-sm" ng-if="a.status !== 'REJECTED' && a.status !== 'SELECTED'" ng-click="updateStatus(a, 'REJECTED')" title="Reject candidate">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <!-- Record Round Result -->
+                <button class="btn btn-outline-primary btn-sm" ng-if="a.status === 'INTERVIEW_SCHEDULED' || a.status === 'SHORTLISTED'" ng-click="openRoundModal(a)">
+                  <i class="fa-solid fa-pen-to-square"></i> Record Round
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RECORD ROUND MODAL -->
+  <div class="modal-backdrop" ng-if="roundModal.show">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+        <h2 style="font-size:1.2rem; font-weight:800;">Record Round Result: {{roundModal.applicant.studentName}}</h2>
+        <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.2rem;" ng-click="roundModal.show = false"></i>
+      </div>
+
+      <form ng-submit="saveRoundResult()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Round Number *</label>
+            <input type="number" min="1" max="10" class="form-control" ng-model="roundModal.roundNo" required />
+          </div>
+          <div class="form-group">
+            <label>Outcome *</label>
+            <select class="form-control" ng-model="roundModal.outcome" required>
+              <option value="PASSED">PASSED (Advanced)</option>
+              <option value="FAILED">FAILED (Eliminated)</option>
+              <option value="PENDING">PENDING (Under Review)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Interviewer Feedback / Remarks</label>
+          <textarea rows="3" class="form-control" ng-model="roundModal.remarks" placeholder="Technical assessment score, interview performance..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" class="btn btn-secondary" ng-click="roundModal.show = false">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Outcome</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM SUBMIT FINAL LIST MODAL -->
+  <div class="modal-backdrop" ng-if="confirmModal.show">
+    <div class="modal-content" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-color);">
+        <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main);">{{confirmModal.title}}</h3>
+        <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.1rem; color:var(--text-muted);" ng-click="confirmModal.show = false"></i>
+      </div>
+
+      <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.5; margin-bottom:24px;">
+        {{confirmModal.message}}
+      </p>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-secondary" ng-click="confirmModal.show = false">Cancel</button>
+        <button type="button" class="btn btn-success" ng-click="confirmModal.onConfirm()">
+          <i class="fa-solid fa-check"></i> Submit to TPO
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

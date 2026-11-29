@@ -1,0 +1,115 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-shield-halved text-indigo"></i> Training & Placement Office (TPO)</h1>
+      <p class="page-subtitle">Central governance console for campus recruitment, approvals, compliance, and placement statistics.</p>
+    </div>
+
+    <div style="display:flex; gap:10px;">
+      <a href="#!/admin/approvals" class="btn btn-primary">
+        <i class="fa-solid fa-clipboard-check"></i> Approvals Inbox
+        <span class="badge badge-orange" ng-if="(pendingStudents.length + pendingCompanies.length + pendingDrives.length) > 0" style="background:white; color:var(--primary); margin-left:4px;">
+          {{pendingStudents.length + pendingCompanies.length + pendingDrives.length}}
+        </span>
+      </a>
+      <a href="#!/admin/reports" class="btn btn-secondary">
+        <i class="fa-solid fa-chart-line"></i> Analytics & Reports
+      </a>
+    </div>
+  </div>
+
+  <div class="spinner" ng-if="loading"></div>
+
+  <div ng-if="!loading">
+    <!-- Placement KPI Cards -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{report.placedCount || 0}}</div>
+          <div class="stat-label">Placed Students</div>
+        </div>
+        <div class="stat-icon emerald">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{report.totalDrives || 0}}</div>
+          <div class="stat-label">Total Placement Drives</div>
+        </div>
+        <div class="stat-icon indigo">
+          <i class="fa-solid fa-building-columns"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{report.highestPackage || 0}} <span style="font-size:1rem;">LPA</span></div>
+          <div class="stat-label">Highest Package</div>
+        </div>
+        <div class="stat-icon amber">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{report.averagePackage || 0}} <span style="font-size:1rem;">LPA</span></div>
+          <div class="stat-label">Average Package</div>
+        </div>
+        <div class="stat-icon sky">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Approvals Action Bar -->
+    <div class="card" style="background:#f8fafc; border-color:var(--primary-border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-main);">
+            <i class="fa-solid fa-inbox text-indigo"></i> Action Required: Approvals Queue
+          </h3>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:2px;">
+            {{pendingStudents.length}} students, {{pendingCompanies.length}} companies, and {{pendingDrives.length}} drives awaiting verification.
+          </p>
+        </div>
+        <a href="#!/admin/approvals" class="btn btn-primary btn-sm">Open Approvals Center &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Security & Governance Audit Trail -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fa-solid fa-clock-rotate-left text-indigo"></i> Recent Governance & Security Audit Trail
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Action Performed</th>
+              <th>Actor</th>
+              <th>Details / Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="log in auditLogs">
+              <td>{{log.timestamp | date:'medium'}}</td>
+              <td><span class="badge badge-indigo">{{log.action}}</span></td>
+              <td><strong>{{log.performedBy || 'System/Admin'}}</strong></td>
+              <td>{{log.details}}</td>
+            </tr>
+            <tr ng-if="auditLogs.length === 0">
+              <td colspan="4" style="text-align:center; color:var(--text-muted); padding:24px;">No audit events recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

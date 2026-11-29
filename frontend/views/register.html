@@ -1,0 +1,167 @@
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width: 600px;">
+    <div style="text-align:center; margin-bottom: 24px;">
+      <div class="brand-icon" style="margin: 0 auto 12px; width:48px; height:48px; font-size:1.4rem;">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <h1 style="font-size:1.65rem; font-weight:800; color:var(--text-main); letter-spacing:-0.02em;">Create Your Account</h1>
+      <p style="color:var(--text-muted); font-size:0.88rem;">Select your role to start using the Placement Management Portal</p>
+    </div>
+
+    <!-- Role Selection Tabs -->
+    <div style="display:flex; gap:10px; margin-bottom:24px;">
+      <button type="button" class="btn" style="flex:1;" ng-class="tab === 'student' ? 'btn-primary' : 'btn-secondary'" ng-click="tab = 'student'">
+        <i class="fa-solid fa-user-graduate"></i> Register as Student
+      </button>
+      <button type="button" class="btn" style="flex:1;" ng-class="tab === 'company' ? 'btn-primary' : 'btn-secondary'" ng-click="tab = 'company'">
+        <i class="fa-solid fa-building"></i> Register as Recruiter
+      </button>
+    </div>
+
+    <!-- Alert Messages -->
+    <div class="alert alert-error" ng-if="error" style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+      <i class="fa-solid fa-circle-exclamation" style="font-size:1.1rem; flex-shrink:0;"></i>
+      <span style="font-size:0.88rem; font-weight:500;">{{error}}</span>
+    </div>
+
+    <div class="alert alert-success" ng-if="success" style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+      <i class="fa-solid fa-circle-check" style="font-size:1.1rem; flex-shrink:0;"></i>
+      <span style="font-size:0.88rem; font-weight:500;">{{success}}</span>
+    </div>
+
+    <!-- STUDENT REGISTRATION FORM -->
+    <form ng-if="tab === 'student'" ng-submit="registerStudent()" novalidate>
+      <div class="form-group">
+        <label><i class="fa-solid fa-user text-indigo"></i> Full Name *</label>
+        <input type="text" class="form-control" ng-model="student.name" placeholder="e.g. John Doe" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fa-regular fa-envelope text-indigo"></i> Email Address *</label>
+          <input type="email" class="form-control" ng-model="student.email" placeholder="john.cse@pmp.edu or user@gmail.com" required />
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Any valid email address is accepted.</div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-lock text-indigo"></i> Password (min 6 chars) *</label>
+          <div style="position:relative;">
+            <input type="{{showPassword ? 'text' : 'password'}}" class="form-control" style="padding-right:42px;" ng-model="student.password" placeholder="••••••••" minlength="6" required />
+            <button type="button" ng-click="toggleShowPassword()" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-subtle); cursor:pointer; padding:4px;">
+              <i class="fa-solid" ng-class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </button>
+          </div>
+          <div style="font-size:0.75rem; margin-top:3px;" ng-class="student.password.length >= 6 ? 'text-success' : 'text-muted'">
+            <i class="fa-solid" ng-class="student.password.length >= 6 ? 'fa-check text-success' : 'fa-info-circle'"></i>
+            {{student.password.length >= 6 ? 'Password meets minimum length' : 'Must be at least 6 characters'}}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fa-solid fa-id-badge text-indigo"></i> Roll Number *</label>
+          <input type="text" class="form-control" ng-model="student.rollNo" placeholder="CS001, 2026CSE01..." required />
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-code-branch text-indigo"></i> Engineering Branch *</label>
+          <select class="form-control" ng-model="student.branch" required>
+            <option value="CSE">Computer Science & Engineering (CSE)</option>
+            <option value="ECE">Electronics & Communication (ECE)</option>
+            <option value="IT">Information Technology (IT)</option>
+            <option value="ME">Mechanical Engineering (ME)</option>
+            <option value="CE">Civil Engineering (CE)</option>
+            <option value="EEE">Electrical & Electronics (EEE)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fa-solid fa-calendar-check text-indigo"></i> Graduation Year *</label>
+          <input type="number" class="form-control" ng-model="student.gradYear" min="2020" max="2035" required />
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-award text-indigo"></i> CGPA (0.0 - 10.0) *</label>
+          <input type="number" step="0.01" class="form-control" min="0" max="10" ng-model="student.cgpa" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="fa-solid fa-triangle-exclamation text-indigo"></i> Active Backlogs *</label>
+        <input type="number" class="form-control" min="0" ng-model="student.activeBacklogs" required />
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Enter 0 if you have no active backlogs.</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:10px;" ng-disabled="loading">
+        <span ng-if="!loading"><i class="fa-solid fa-check"></i> Complete Student Registration</span>
+        <span ng-if="loading"><i class="fa-solid fa-spinner fa-spin"></i> Submitting...</span>
+      </button>
+    </form>
+
+    <!-- COMPANY REGISTRATION FORM -->
+    <form ng-if="tab === 'company'" ng-submit="registerCompany()" novalidate>
+      <div class="form-group">
+        <label><i class="fa-solid fa-building text-sky"></i> Company Name *</label>
+        <input type="text" class="form-control" ng-model="company.companyName" placeholder="e.g. Microsoft India, Infosys..." required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fa-regular fa-envelope text-sky"></i> Work / Corporate Email *</label>
+          <input type="email" class="form-control" ng-model="company.email" placeholder="hr@company.com" required />
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Any valid email address is accepted.</div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-lock text-sky"></i> Password (min 6 chars) *</label>
+          <div style="position:relative;">
+            <input type="{{showPassword ? 'text' : 'password'}}" class="form-control" style="padding-right:42px;" ng-model="company.password" placeholder="••••••••" minlength="6" required />
+            <button type="button" ng-click="toggleShowPassword()" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-subtle); cursor:pointer; padding:4px;">
+              <i class="fa-solid" ng-class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+            </button>
+          </div>
+          <div style="font-size:0.75rem; margin-top:3px;" ng-class="company.password.length >= 6 ? 'text-success' : 'text-muted'">
+            <i class="fa-solid" ng-class="company.password.length >= 6 ? 'fa-check text-success' : 'fa-info-circle'"></i>
+            {{company.password.length >= 6 ? 'Password meets minimum length' : 'Must be at least 6 characters'}}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fa-solid fa-user-tie text-sky"></i> HR / Contact Person Name *</label>
+          <input type="text" class="form-control" ng-model="company.contactPerson" placeholder="e.g. Sarah Jenkins" required />
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-phone text-sky"></i> Contact Phone Number *</label>
+          <input type="text" class="form-control" ng-model="company.phone" placeholder="+91 9876543210" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label><i class="fa-solid fa-briefcase text-sky"></i> Industry Domain *</label>
+          <input type="text" class="form-control" ng-model="company.industry" placeholder="IT, Fintech, Healthcare, AI..." required />
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa-solid fa-globe text-sky"></i> Company Website</label>
+          <input type="text" class="form-control" ng-model="company.website" placeholder="https://example.com" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:10px;" ng-disabled="loading">
+        <span ng-if="!loading"><i class="fa-solid fa-building-circle-check"></i> Complete Recruiter Registration</span>
+        <span ng-if="loading"><i class="fa-solid fa-spinner fa-spin"></i> Submitting...</span>
+      </button>
+    </form>
+
+    <div style="text-align:center; margin-top:24px; font-size:0.88rem; color:var(--text-muted);">
+      Already have an account? <a href="#!/login" style="color:var(--primary); font-weight:700; text-decoration:none;">Sign in to your account &rarr;</a>
+    </div>
+  </div>
+</div>

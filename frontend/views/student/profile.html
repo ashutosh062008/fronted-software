@@ -1,0 +1,121 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-id-card text-indigo"></i> Student Profile & Resume Center</h1>
+      <p class="page-subtitle">Manage your verified academic credentials and upload your latest resume PDF.</p>
+    </div>
+  </div>
+
+  <div class="spinner" ng-if="loading"></div>
+
+  <div ng-if="!loading && profile" style="display:grid; grid-template-columns: 2fr 1fr; gap:24px;">
+    <!-- Profile Details & Edit -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-user-circle text-indigo"></i> Personal & Academic Details</div>
+        <button class="btn btn-outline-primary btn-sm" ng-click="editMode = !editMode">
+          <i class="fa-solid" ng-class="editMode ? 'fa-xmark' : 'fa-pen-to-square'"></i> {{editMode ? 'Cancel Edit' : 'Edit Name'}}
+        </button>
+      </div>
+
+      <!-- Edit Form -->
+      <form ng-if="editMode" ng-submit="saveProfile()">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-control" ng-model="formData.name" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+      </form>
+
+      <!-- View Details Table -->
+      <div class="table-responsive" style="margin-top:14px;">
+        <table class="table">
+          <tbody>
+            <tr>
+              <td style="width:35%; font-weight:700; color:var(--text-muted);">Full Name</td>
+              <td><strong>{{profile.name || (profile.firstName + ' ' + profile.lastName)}}</strong></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700; color:var(--text-muted);">College Email</td>
+              <td>{{profile.email}}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700; color:var(--text-muted);">Roll Number</td>
+              <td><span class="badge badge-gray" style="font-size:0.85rem;">{{profile.rollNo || profile.rollNumber}}</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:700; color:var(--text-muted);">Engineering Branch</td>
+              <td>{{profile.branch}}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700; color:var(--text-muted);">Graduation Year</td>
+              <td>{{profile.gradYear || profile.batchYear}}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700; color:var(--text-muted);">Academic CGPA</td>
+              <td><strong style="color:var(--primary); font-size:1.1rem;">{{profile.cgpa}}</strong> / 10.0</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700; color:var(--text-muted);">Active Backlogs</td>
+              <td>
+                <span class="badge" ng-class="profile.activeBacklogs > 0 ? 'badge-red' : 'badge-green'">
+                  {{profile.activeBacklogs || 0}} Backlogs
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:700; color:var(--text-muted);">Verification Status</td>
+              <td>
+                <span class="badge" ng-class="profile.verificationStatus === 'VERIFIED' ? 'badge-green' : 'badge-orange'">
+                  {{profile.verificationStatus}}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Resume Center -->
+    <div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-file-pdf text-rose"></i> Resume Center</div>
+        </div>
+
+        <div style="text-align:center; padding:18px 0;">
+          <i class="fa-solid fa-file-lines" style="font-size:3.5rem; color:var(--primary); opacity:0.85; margin-bottom:12px;"></i>
+          
+          <div ng-if="profile.resumePath" style="margin-bottom:16px;">
+            <div style="font-weight:700; font-size:0.9rem; color:var(--text-main);">Resume On File</div>
+            <div style="font-size:0.75rem; color:var(--text-muted); word-break:break-all; margin:4px 0 12px;">{{profile.resumePath}}</div>
+            <a ng-href="{{getResumeUrl(profile.resumePath)}}" target="_blank" class="btn btn-outline-primary btn-sm">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Preview / Download Resume
+            </a>
+          </div>
+
+          <div ng-if="!profile.resumePath" style="color:var(--danger); font-size:0.85rem; margin-bottom:16px;">
+            <i class="fa-solid fa-circle-exclamation"></i> No resume uploaded yet!
+          </div>
+
+          <!-- File Upload Widget -->
+          <div style="background:#f8fafc; border: 2px dashed #cbd5e1; border-radius:var(--radius-md); padding:20px; text-align:center; margin-top:14px;">
+            <input type="file" file-model="resumeFile" accept="application/pdf" style="display:none;" id="resumeInput" />
+            <label for="resumeInput" class="btn btn-secondary btn-sm" style="cursor:pointer; margin-bottom:8px;">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Choose PDF Resume
+            </label>
+            <div style="font-size:0.75rem; color:var(--text-muted);" ng-if="!resumeFile">Max size: 2MB (.pdf only)</div>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--primary); margin-bottom:10px;" ng-if="resumeFile">
+              Selected: {{resumeFile.name}}
+            </div>
+
+            <button class="btn btn-primary btn-sm" style="width:100%; margin-top:8px;" ng-click="uploadResume()" ng-if="resumeFile" ng-disabled="uploadingResume">
+              <span ng-if="!uploadingResume"><i class="fa-solid fa-upload"></i> Upload Selected Resume</span>
+              <span ng-if="uploadingResume"><i class="fa-solid fa-spinner fa-spin"></i> Uploading...</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

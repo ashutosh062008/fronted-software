@@ -1,0 +1,80 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div style="text-align:center; margin-bottom: 28px;">
+      <div class="brand-icon" style="margin: 0 auto 14px; width:52px; height:52px; font-size:1.6rem;">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <h1 style="font-size:1.75rem; font-weight:800; color:var(--text-main); letter-spacing:-0.03em;">Placement Portal</h1>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Sign in with your email or student roll number</p>
+    </div>
+
+    <!-- Error Alert Box -->
+    <div class="alert alert-error" ng-if="error" style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+      <i class="fa-solid fa-circle-exclamation" style="font-size:1.1rem; flex-shrink:0;"></i>
+      <span style="font-size:0.88rem; font-weight:500;">{{error}}</span>
+    </div>
+
+    <form ng-submit="login()" novalidate>
+      <div class="form-group">
+        <label><i class="fa-regular fa-envelope text-indigo"></i> Email or Roll Number</label>
+        <div style="position:relative;">
+          <input type="text" class="form-control" ng-model="creds.username" placeholder="e.g. admin@pmp.edu or CS001" autocomplete="username" required autofocus />
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+          Students can log in using either their roll number or email.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><i class="fa-solid fa-lock text-indigo"></i> Password</label>
+        <div style="position:relative;">
+          <input type="{{showPassword ? 'text' : 'password'}}" class="form-control" style="padding-right: 42px;" ng-model="creds.password" placeholder="••••••••" autocomplete="current-password" required />
+          <button type="button" ng-click="toggleShowPassword()" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--text-subtle); cursor:pointer; padding:4px;" title="{{showPassword ? 'Hide password' : 'Show password'}}">
+            <i class="fa-solid" ng-class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:10px;" ng-disabled="loading">
+        <span ng-if="!loading"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Portal</span>
+        <span ng-if="loading"><i class="fa-solid fa-spinner fa-spin"></i> Authenticating...</span>
+      </button>
+    </form>
+
+    <div style="text-align:center; margin-top:20px; font-size:0.88rem; color:var(--text-muted);">
+      Don't have an account? <a href="#!/register" style="color:var(--primary); font-weight:700; text-decoration:none;">Create an account &rarr;</a>
+    </div>
+
+    <!-- 1-Click Demo Profiles -->
+    <div style="margin-top: 28px; padding-top: 22px; border-top: 1px dashed var(--border-color);">
+      <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; font-weight:800; color:var(--text-muted); margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;">
+        <span>⚡ 1-Click Fast Demo Login</span>
+        <span class="badge badge-indigo">Pre-Configured</span>
+      </div>
+
+      <div class="demo-account-chip" ng-click="fillDemo('admin@pmp.edu', 'Admin@123')">
+        <div>
+          <div style="font-weight:700; font-size:0.85rem;"><i class="fa-solid fa-shield-halved text-indigo"></i> TPO Admin Console</div>
+          <div style="font-size:0.75rem; color:var(--text-muted);">admin@pmp.edu &bull; Full administrative rights</div>
+        </div>
+        <span class="badge badge-indigo">Log In &rarr;</span>
+      </div>
+
+      <div class="demo-account-chip" ng-click="fillDemo('techcorp@pmp.edu', 'Company@123')">
+        <div>
+          <div style="font-weight:700; font-size:0.85rem;"><i class="fa-solid fa-building text-sky"></i> TechCorp Solutions</div>
+          <div style="font-size:0.75rem; color:var(--text-muted);">techcorp@pmp.edu &bull; Approved Recruiter</div>
+        </div>
+        <span class="badge badge-blue">Log In &rarr;</span>
+      </div>
+
+      <div class="demo-account-chip" ng-click="fillDemo('john.cse@pmp.edu', 'Student@123')">
+        <div>
+          <div style="font-weight:700; font-size:0.85rem;"><i class="fa-solid fa-user-graduate text-emerald"></i> John Doe (Student)</div>
+          <div style="font-size:0.75rem; color:var(--text-muted);">john.cse@pmp.edu &bull; Roll: CS001 (CSE, 8.5 CGPA)</div>
+        </div>
+        <span class="badge badge-green">Log In &rarr;</span>
+      </div>
+    </div>
+  </div>
+</div>

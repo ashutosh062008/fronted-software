@@ -1,0 +1,43 @@
+<div class="page">
+  <div class="section-title">🏢 Company Approvals</div>
+
+  <div class="alert alert-info" ng-if="msg">{{msg}}</div>
+  <div class="spinner" ng-if="loading"></div>
+
+  <div class="card" ng-if="!loading">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company Name</th>
+            <th>Industry</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="c in companies">
+            <td><strong>{{c.companyName}}</strong></td>
+            <td>{{c.industry}}</td>
+            <td>{{c.email}}</td>
+            <td>
+              <span class="badge" ng-class="{
+                'badge-green': c.approvalStatus === 'APPROVED',
+                'badge-orange': c.approvalStatus === 'PENDING' || c.approvalStatus === 'PENDING_APPROVAL',
+                'badge-red': c.approvalStatus === 'REJECTED'
+              }">{{c.approvalStatus}}</span>
+            </td>
+            <td>
+              <div class="gap-8" ng-if="c.approvalStatus !== 'APPROVED'">
+                <button class="btn btn-success btn-sm" ng-click="approve(c)">Approve</button>
+                <button class="btn btn-danger btn-sm" ng-click="reject(c)">Reject</button>
+              </div>
+              <span class="text-muted" ng-if="c.approvalStatus === 'APPROVED'">Approved ✓</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

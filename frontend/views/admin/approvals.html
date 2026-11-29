@@ -1,0 +1,205 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-clipboard-check text-indigo"></i> TPO Approvals Inbox</h1>
+      <p class="page-subtitle">Verify student credentials, approve corporate partners, and review placement drives.</p>
+    </div>
+
+    <!-- Category Tabs -->
+    <div style="display:flex; gap:10px;">
+      <button class="btn" ng-class="tab === 'students' ? 'btn-primary' : 'btn-secondary'" ng-click="tab = 'students'">
+        <i class="fa-solid fa-user-graduate"></i> Students ({{pendingStudents.length}})
+      </button>
+      <button class="btn" ng-class="tab === 'companies' ? 'btn-primary' : 'btn-secondary'" ng-click="tab = 'companies'">
+        <i class="fa-solid fa-building"></i> Companies ({{pendingCompanies.length}})
+      </button>
+      <button class="btn" ng-class="tab === 'drives' ? 'btn-primary' : 'btn-secondary'" ng-click="tab = 'drives'">
+        <i class="fa-solid fa-briefcase"></i> Drives ({{pendingDrives.length}})
+      </button>
+    </div>
+  </div>
+
+  <div class="spinner" ng-if="loading"></div>
+
+  <!-- PENDING STUDENTS TABLE -->
+  <div class="card" ng-if="!loading && tab === 'students'">
+    <div class="card-header">
+      <div class="card-title">Pending Student Identity & Academic Verifications</div>
+    </div>
+
+    <div ng-if="pendingStudents.length === 0" style="text-align:center; padding:48px; color:var(--text-muted);">
+      <i class="fa-solid fa-circle-check" style="font-size:2.5rem; color:var(--success); margin-bottom:12px;"></i>
+      <div>All registered students have been verified! No pending requests.</div>
+    </div>
+
+    <div class="table-responsive" ng-if="pendingStudents.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Roll Number</th>
+            <th>Branch</th>
+            <th>CGPA & Backlogs</th>
+            <th>Grad Year</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="s in pendingStudents">
+            <td>
+              <div style="font-weight:700;">{{s.name || (s.firstName + ' ' + s.lastName)}}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">{{s.email}}</div>
+            </td>
+            <td><span class="badge badge-gray">{{s.rollNo || s.rollNumber}}</span></td>
+            <td><strong>{{s.branch}}</strong></td>
+            <td>
+              <strong style="color:var(--primary);">{{s.cgpa}}</strong> CGPA &bull; {{s.activeBacklogs || 0}} Backlogs
+            </td>
+            <td>{{s.gradYear || s.batchYear}}</td>
+            <td>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-success btn-sm" ng-click="verifyStudent(s)">
+                  <i class="fa-solid fa-check"></i> Verify
+                </button>
+                <button class="btn btn-danger btn-sm" ng-click="openRejectStudentModal(s)">
+                  <i class="fa-solid fa-xmark"></i> Reject
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PENDING COMPANIES TABLE -->
+  <div class="card" ng-if="!loading && tab === 'companies'">
+    <div class="card-header">
+      <div class="card-title">Pending Recruiter & Corporate Registrations</div>
+    </div>
+
+    <div ng-if="pendingCompanies.length === 0" style="text-align:center; padding:48px; color:var(--text-muted);">
+      <i class="fa-solid fa-circle-check" style="font-size:2.5rem; color:var(--success); margin-bottom:12px;"></i>
+      <div>No pending company approvals at this time.</div>
+    </div>
+
+    <div class="table-responsive" ng-if="pendingCompanies.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Company Name</th>
+            <th>HR Contact</th>
+            <th>Industry</th>
+            <th>Contact Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="c in pendingCompanies">
+            <td>
+              <div style="font-weight:700;">{{c.companyName}}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">{{c.email}}</div>
+            </td>
+            <td>{{c.contactPerson || 'HR Contact'}}</td>
+            <td><span class="badge badge-indigo">{{c.industry}}</span></td>
+            <td>
+              <div>{{c.phone}}</div>
+              <a ng-if="c.website" ng-href="{{c.website}}" target="_blank" style="font-size:0.75rem; color:var(--primary);">Visit Website &rarr;</a>
+            </td>
+            <td>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-success btn-sm" ng-click="approveCompany(c)">
+                  <i class="fa-solid fa-check"></i> Approve
+                </button>
+                <button class="btn btn-danger btn-sm" ng-click="openRejectCompanyModal(c)">
+                  <i class="fa-solid fa-xmark"></i> Reject
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PENDING DRIVES TABLE -->
+  <div class="card" ng-if="!loading && tab === 'drives'">
+    <div class="card-header">
+      <div class="card-title">Pending Placement Drives for TPO Review</div>
+    </div>
+
+    <div ng-if="pendingDrives.length === 0" style="text-align:center; padding:48px; color:var(--text-muted);">
+      <i class="fa-solid fa-circle-check" style="font-size:2.5rem; color:var(--success); margin-bottom:12px;"></i>
+      <div>No drives awaiting review. All active drives are approved!</div>
+    </div>
+
+    <div class="table-responsive" ng-if="pendingDrives.length > 0">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Company & Role</th>
+            <th>Package</th>
+            <th>Drive Date</th>
+            <th>Eligibility Criteria</th>
+            <th>TPO Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="d in pendingDrives">
+            <td>
+              <div style="font-weight:700;">{{d.jobRole}}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">{{d.companyName || ('Company #' + d.companyId)}} &bull; {{d.location}}</div>
+            </td>
+            <td><strong>{{d.packageRange || (d.packageLpaMin + ' - ' + d.packageLpaMax + ' LPA')}}</strong></td>
+            <td>{{d.driveDate | date:'mediumDate'}}</td>
+            <td>
+              <div style="font-size:0.8rem;">Min CGPA: <strong>{{d.eligibilityCriteria.minCgpa}}</strong></div>
+              <div style="font-size:0.75rem; color:var(--primary);">Branches: {{d.eligibilityCriteria.allowedBranches}}</div>
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-success btn-sm" ng-click="approveDrive(d)">
+                  <i class="fa-solid fa-check"></i> Approve & Announce
+                </button>
+                <button class="btn btn-warning btn-sm" ng-click="openReturnDriveModal(d)">
+                  <i class="fa-solid fa-rotate-left"></i> Return
+                </button>
+                <button class="btn btn-danger btn-sm" ng-click="openRejectDriveModal(d)">
+                  <i class="fa-solid fa-xmark"></i> Reject
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REUSABLE ACTION MODAL -->
+  <div class="modal-backdrop" ng-if="actionModal.show">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+        <h2 style="font-size:1.25rem; font-weight:800; color:var(--text-main);">{{actionModal.title}}</h2>
+        <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.2rem; color:var(--text-muted);" ng-click="actionModal.show = false"></i>
+      </div>
+
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+        {{actionModal.description}}
+      </p>
+
+      <form ng-submit="executeModalAction()">
+        <div class="form-group">
+          <label>{{actionModal.label}}</label>
+          <textarea rows="3" class="form-control" ng-model="actionModal.reason" required placeholder="Type comments or reason here..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+          <button type="button" class="btn btn-secondary" ng-click="actionModal.show = false">Cancel</button>
+          <button type="submit" class="btn" ng-class="actionModal.btnClass">
+            {{actionModal.btnText}}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

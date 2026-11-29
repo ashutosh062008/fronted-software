@@ -1,0 +1,113 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-briefcase text-indigo"></i> Campus Placement Drives</h1>
+      <p class="page-subtitle">Explore approved campus drives and apply based on your eligibility criteria.</p>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="card" style="padding:16px 20px; margin-bottom:24px;">
+    <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+      <div style="flex:1; min-width:240px; position:relative;">
+        <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:14px; top:12px; color:var(--text-subtle);"></i>
+        <input type="text" class="form-control" style="padding-left:38px;" ng-model="searchKeyword" placeholder="Search by role, company name, or location..." />
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">BRANCH:</span>
+        <select class="form-control" style="width:auto; padding:8px 14px;" ng-model="selectedBranch">
+          <option value="ALL">All Branches</option>
+          <option value="CSE">CSE</option>
+          <option value="ECE">ECE</option>
+          <option value="IT">IT</option>
+          <option value="ME">ME</option>
+          <option value="CE">CE</option>
+          <option value="EEE">EEE</option>
+        </select>
+      </div>
+
+      <button class="btn btn-secondary btn-sm" ng-click="searchKeyword=''; selectedBranch='ALL'">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+    </div>
+  </div>
+
+  <div class="spinner" ng-if="loading"></div>
+
+  <!-- Empty State -->
+  <div class="card" ng-if="!loading && (drives | filter:filterDrives).length === 0" style="text-align:center; padding:48px;">
+    <i class="fa-solid fa-building-circle-xmark" style="font-size:3rem; color:var(--text-subtle); margin-bottom:14px;"></i>
+    <h3 style="font-size:1.1rem; font-weight:700; color:var(--text-main);">No Placement Drives Found</h3>
+    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">Try modifying your search or branch filters.</p>
+  </div>
+
+  <!-- Drives Grid -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap:20px;" ng-if="!loading">
+    <div class="card" ng-repeat="d in drives | filter:filterDrives" style="display:flex; flex-direction:column; justify-content:space-between; margin-bottom:0;">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+          <div>
+            <span class="badge badge-indigo" style="margin-bottom:6px;">{{d.companyName || 'Campus Partner'}}</span>
+            <h2 style="font-size:1.25rem; font-weight:800; color:var(--text-main);">{{d.jobRole}}</h2>
+          </div>
+          <span class="badge badge-green" style="font-size:0.8rem; padding:6px 12px;">
+            💰 {{d.packageRange || (d.packageLpaMin + ' - ' + d.packageLpaMax + ' LPA')}}
+          </span>
+        </div>
+
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:16px; line-height:1.5;">
+          {{d.jobDescription || 'Full-time software engineering recruitment drive for graduating students.'}}
+        </p>
+
+        <!-- Drive Details Specs -->
+        <div style="background:#f8fafc; border-radius:var(--radius-md); padding:12px 14px; font-size:0.82rem; margin-bottom:16px; border:1px solid var(--border-color);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="color:var(--text-muted);"><i class="fa-solid fa-location-dot"></i> Location:</span>
+            <span style="font-weight:700;">{{d.location}}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="color:var(--text-muted);"><i class="fa-solid fa-calendar-day"></i> Drive Date:</span>
+            <span style="font-weight:700;">{{d.driveDate | date:'mediumDate'}}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="color:var(--text-muted);"><i class="fa-solid fa-hourglass-end"></i> Deadline:</span>
+            <span style="font-weight:700; color:var(--danger);">{{d.deadline || d.applicationDeadline | date:'short'}}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted);"><i class="fa-solid fa-code-branch"></i> Allowed Branches:</span>
+            <span style="font-weight:700; color:var(--primary);">{{d.eligibilityCriteria.allowedBranches || 'All'}}</span>
+          </div>
+        </div>
+
+        <!-- Selection Rounds -->
+        <div style="margin-bottom:18px;" ng-if="d.rounds.length > 0">
+          <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--text-subtle); margin-bottom:6px;">Selection Rounds:</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge badge-gray" ng-repeat="r in d.rounds">
+              R{{r.roundNo}}: {{r.roundName}}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div style="padding-top:14px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span class="badge badge-green" ng-if="d.eligible">
+            <i class="fa-solid fa-check"></i> You Are Eligible
+          </span>
+          <span class="badge badge-orange" ng-if="d.eligible === false">
+            <i class="fa-solid fa-circle-exclamation"></i> Ineligible
+          </span>
+        </div>
+
+        <button class="btn btn-primary btn-sm" ng-click="apply(d)" ng-disabled="d.applying || d.applied || d.eligible === false">
+          <span ng-if="d.applied"><i class="fa-solid fa-circle-check"></i> Applied</span>
+          <span ng-if="!d.applied && !d.applying"><i class="fa-solid fa-paper-plane"></i> Apply Now</span>
+          <span ng-if="d.applying"><i class="fa-solid fa-spinner fa-spin"></i> Submitting...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<div class="page">
+  <div class="section-title">💼 Placement Drive Approvals</div>
+
+  <div class="alert alert-info" ng-if="msg">{{msg}}</div>
+  <div class="spinner" ng-if="loading"></div>
+
+  <div class="card" ng-if="!loading">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Package</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="d in drives">
+            <td><strong>{{d.companyName || ('Company #' + d.companyId)}}</strong></td>
+            <td>{{d.jobRole}}</td>
+            <td>{{d.packageLpaMin}} - {{d.packageLpaMax}} LPA</td>
+            <td>
+              <span class="badge" ng-class="{
+                'badge-green': d.approvalStatus === 'APPROVED',
+                'badge-orange': d.approvalStatus === 'PENDING' || d.approvalStatus === 'PENDING_APPROVAL',
+                'badge-red': d.approvalStatus === 'REJECTED'
+              }">{{d.approvalStatus}}</span>
+            </td>
+            <td>
+              <div class="gap-8" ng-if="d.approvalStatus !== 'APPROVED'">
+                <button class="btn btn-success btn-sm" ng-click="approve(d)">Approve</button>
+                <button class="btn btn-danger btn-sm" ng-click="reject(d)">Reject</button>
+              </div>
+              <span class="text-muted" ng-if="d.approvalStatus === 'APPROVED'">Approved ✓</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
