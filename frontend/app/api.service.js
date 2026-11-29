@@ -4,7 +4,7 @@ angular.module('pmpApp')
   var BASE = window.PMP_API_URL
     || ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
         ? 'http://localhost:8080'
-        : 'https://pmp-backend.onrender.com');
+        : 'https://pmp-backend-lcaz.onrender.com');
 
   // --- AUTH ---
   this.login = function(d) {
