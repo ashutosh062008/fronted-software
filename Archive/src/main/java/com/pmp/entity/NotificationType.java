@@ -1,0 +1,14 @@
+package com.pmp.entity;
+
+public enum NotificationType {
+    DRIVE_POSTED,
+    DRIVE_APPROVED,
+    DRIVE_REJECTED,
+    DRIVE_RETURNED,
+    APPLICATION_SUBMITTED,
+    STATUS_CHANGED,
+    APPLICATION_WITHDRAWN,
+    SELECTION_CONFIRMED,
+    ANNOUNCEMENT
+}
+

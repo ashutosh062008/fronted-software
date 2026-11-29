@@ -1,0 +1,42 @@
+<div class="page">
+  <div class="section-title">🎓 Student Verification & Records</div>
+
+  <div class="alert alert-info" ng-if="msg">{{msg}}</div>
+  <div class="spinner" ng-if="loading"></div>
+
+  <div class="card" ng-if="!loading">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Roll No</th>
+            <th>Branch</th>
+            <th>CGPA</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="s in students">
+            <td><strong>{{s.firstName}} {{s.lastName}}</strong></td>
+            <td>{{s.rollNumber}}</td>
+            <td>{{s.branch}}</td>
+            <td>{{s.cgpa}}</td>
+            <td>
+              <span class="badge" ng-class="{'badge-green': s.verificationStatus==='VERIFIED', 'badge-orange': s.verificationStatus!=='VERIFIED'}">
+                {{s.verificationStatus}}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-success btn-sm" ng-if="s.verificationStatus !== 'VERIFIED'" ng-click="verify(s)">
+                Verify
+              </button>
+              <span class="text-muted" ng-if="s.verificationStatus === 'VERIFIED'">Verified ✓</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

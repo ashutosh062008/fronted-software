@@ -1,0 +1,147 @@
+<div class="app-container">
+  <!-- Top Greeting & Status Pill -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="fa-solid fa-hand-wave text-indigo"></i> Hello, {{profile.name || profile.firstName || 'Student'}}!
+      </h1>
+      <p class="page-subtitle">Batch of {{profile.gradYear || profile.batchYear || '2026'}} &bull; {{profile.branch}} Department &bull; Roll: {{profile.rollNo || profile.rollNumber}}</p>
+    </div>
+
+    <div>
+      <span class="badge badge-green" ng-if="profile.verificationStatus === 'VERIFIED'">
+        <i class="fa-solid fa-circle-check"></i> Account Verified
+      </span>
+      <span class="badge badge-orange" ng-if="profile.verificationStatus !== 'VERIFIED'">
+        <i class="fa-solid fa-clock"></i> Pending Verification
+      </span>
+    </div>
+  </div>
+
+  <div class="spinner" ng-if="loading"></div>
+
+  <div ng-if="!loading">
+    <!-- Quick KPI Grid -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{profile.cgpa || '0.0'}}</div>
+          <div class="stat-label">Academic CGPA</div>
+        </div>
+        <div class="stat-icon indigo">
+          <i class="fa-solid fa-award"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{applications.length}}</div>
+          <div class="stat-label">Applications</div>
+        </div>
+        <div class="stat-icon sky">
+          <i class="fa-solid fa-paper-plane"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{profile.activeBacklogs || 0}}</div>
+          <div class="stat-label">Active Backlogs</div>
+        </div>
+        <div class="stat-icon rose">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value" style="font-size:1.3rem;">{{profile.placementStatus || 'SEEKING'}}</div>
+          <div class="stat-label">Placement Status</div>
+        </div>
+        <div class="stat-icon emerald">
+          <i class="fa-solid fa-user-graduate"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Offers Alert (if any) -->
+    <div class="card" ng-if="selections.length > 0" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: var(--success-border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <h2 style="font-size:1.25rem; font-weight:800; color:#065f46; display:flex; align-items:center; gap:8px;">
+            🎉 Congratulations! You Have a Placement Offer
+          </h2>
+          <p style="color:#047857; margin-top:4px;">
+            {{selections[0].companyName}} has offered you the role of <strong>{{selections[0].jobRole}}</strong> with package <strong>{{selections[0].packageLpa}} LPA</strong>.
+          </p>
+        </div>
+        <a href="#!/student/applications" class="btn btn-success">View & Respond to Offer &rarr;</a>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 2fr 1fr; gap:24px;">
+      <!-- Recent Applications -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-file-signature text-indigo"></i> My Applications</div>
+          <a href="#!/student/applications" class="btn btn-outline-primary btn-sm">View All &rarr;</a>
+        </div>
+
+        <div ng-if="applications.length === 0" style="text-align:center; padding:32px; color:var(--text-muted);">
+          <i class="fa-solid fa-folder-open" style="font-size:2rem; margin-bottom:10px; opacity:0.4;"></i>
+          <div>You haven't applied to any drives yet.</div>
+          <a href="#!/student/drives" class="btn btn-primary btn-sm" style="margin-top:14px;">Browse Placement Drives</a>
+        </div>
+
+        <div class="table-responsive" ng-if="applications.length > 0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Company / Role</th>
+                <th>Applied Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="a in applications.slice(0, 4)">
+                <td>
+                  <div style="font-weight:700;">{{a.jobRole}}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">{{a.companyName || ('Drive #' + a.driveId)}}</div>
+                </td>
+                <td>{{a.appliedAt | date:'mediumDate'}}</td>
+                <td>
+                  <span class="badge" ng-class="{
+                    'badge-green': a.status === 'SELECTED' || a.status === 'OFFERED',
+                    'badge-blue': a.status === 'SHORTLISTED' || a.status === 'INTERVIEW_SCHEDULED',
+                    'badge-indigo': a.status === 'APPLIED',
+                    'badge-red': a.status === 'REJECTED' || a.status === 'WITHDRAWN'
+                  }">{{a.status}}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Campus Announcements Feed -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-bullhorn text-sky"></i> Notices & News</div>
+        </div>
+
+        <div ng-if="announcements.length === 0" style="padding:24px; text-align:center; color:var(--text-muted); font-size:0.85rem;">
+          No campus announcements right now.
+        </div>
+
+        <div ng-repeat="notice in announcements" style="padding:12px 0; border-bottom:1px solid var(--border-color);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="badge badge-indigo" style="font-size:0.68rem;">TPO Notice</span>
+            <span style="font-size:0.7rem; color:var(--text-subtle);">{{notice.createdAt | date:'shortDate'}}</span>
+          </div>
+          <div style="font-weight:700; font-size:0.85rem;">{{notice.title}}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">{{notice.message || notice.content}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

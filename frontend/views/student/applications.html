@@ -1,0 +1,162 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-file-signature text-indigo"></i> My Applications & Offers</h1>
+      <p class="page-subtitle">Track your recruitment pipeline stages, interview round scores, and offer responses.</p>
+    </div>
+
+    <!-- Tab switcher -->
+    <div style="display:flex; gap:10px;">
+      <button class="btn" ng-class="activeTab === 'applications' ? 'btn-primary' : 'btn-secondary'" ng-click="activeTab = 'applications'">
+        <i class="fa-solid fa-list-check"></i> Applications ({{applications.length}})
+      </button>
+      <button class="btn" ng-class="activeTab === 'selections' ? 'btn-success' : 'btn-secondary'" ng-click="activeTab = 'selections'">
+        <i class="fa-solid fa-trophy"></i> Offers Received ({{selections.length}})
+      </button>
+    </div>
+  </div>
+
+  <div class="spinner" ng-if="loading"></div>
+
+  <!-- APPLICATIONS TAB -->
+  <div ng-if="!loading && activeTab === 'applications'">
+    <div class="card" ng-if="applications.length === 0" style="text-align:center; padding:48px;">
+      <i class="fa-solid fa-paper-plane" style="font-size:3rem; color:var(--text-subtle); margin-bottom:14px;"></i>
+      <h3 style="font-size:1.1rem; font-weight:700;">No Applications Submitted</h3>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">You haven't applied to any drives yet.</p>
+      <a href="#!/student/drives" class="btn btn-primary" style="margin-top:16px;">Browse Open Drives</a>
+    </div>
+
+    <div class="card" ng-repeat="app in applications" style="margin-bottom:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+        <div>
+          <span class="badge badge-indigo">{{app.companyName || ('Drive #' + app.driveId)}}</span>
+          <h2 style="font-size:1.3rem; font-weight:800; color:var(--text-main); margin-top:4px;">{{app.jobRole}}</h2>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">
+            Applied on: {{app.appliedAt | date:'medium'}}
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="badge" ng-class="{
+            'badge-green': app.status === 'SELECTED' || app.status === 'OFFERED',
+            'badge-blue': app.status === 'SHORTLISTED' || app.status === 'INTERVIEW_SCHEDULED',
+            'badge-indigo': app.status === 'APPLIED',
+            'badge-red': app.status === 'REJECTED' || app.status === 'WITHDRAWN'
+          }" style="font-size:0.85rem; padding:6px 14px;">
+            {{app.status}}
+          </span>
+
+          <button class="btn btn-danger btn-sm" ng-if="app.status === 'APPLIED' || app.status === 'SHORTLISTED'" ng-click="openWithdrawModal(app)" ng-disabled="app.withdrawing">
+            <i class="fa-solid fa-ban"></i> Withdraw
+          </button>
+        </div>
+      </div>
+
+      <!-- Application Progress Stepper -->
+      <div class="stepper">
+        <div class="step-item" ng-class="{
+          'completed': app.status !== 'APPLIED' && app.status !== 'WITHDRAWN' && app.status !== 'REJECTED',
+          'active': app.status === 'APPLIED'
+        }">
+          <div class="step-circle"><i class="fa-solid fa-check" ng-if="app.status !== 'APPLIED' && app.status !== 'WITHDRAWN' && app.status !== 'REJECTED'"></i><span ng-if="app.status === 'APPLIED'">1</span></div>
+          <div class="step-label">Applied</div>
+        </div>
+
+        <div class="step-item" ng-class="{
+          'completed': app.status === 'INTERVIEW_SCHEDULED' || app.status === 'SELECTED' || app.status === 'OFFERED',
+          'active': app.status === 'SHORTLISTED'
+        }">
+          <div class="step-circle"><i class="fa-solid fa-check" ng-if="app.status === 'INTERVIEW_SCHEDULED' || app.status === 'SELECTED' || app.status === 'OFFERED'"></i><span ng-if="app.status !== 'INTERVIEW_SCHEDULED' && app.status !== 'SELECTED' && app.status !== 'OFFERED'">2</span></div>
+          <div class="step-label">Shortlisted</div>
+        </div>
+
+        <div class="step-item" ng-class="{
+          'completed': app.status === 'SELECTED' || app.status === 'OFFERED',
+          'active': app.status === 'INTERVIEW_SCHEDULED'
+        }">
+          <div class="step-circle"><i class="fa-solid fa-check" ng-if="app.status === 'SELECTED' || app.status === 'OFFERED'"></i><span ng-if="app.status !== 'SELECTED' && app.status !== 'OFFERED'">3</span></div>
+          <div class="step-label">Interview Stage</div>
+        </div>
+
+        <div class="step-item" ng-class="{
+          'completed': app.status === 'SELECTED' || app.status === 'OFFERED',
+          'active': app.status === 'OFFERED'
+        }">
+          <div class="step-circle"><i class="fa-solid fa-trophy" ng-if="app.status === 'SELECTED' || app.status === 'OFFERED'"></i><span ng-if="app.status !== 'SELECTED' && app.status !== 'OFFERED'">4</span></div>
+          <div class="step-label">Final Selection</div>
+        </div>
+      </div>
+
+      <!-- Round Results Section -->
+      <div ng-if="app.roundResults && app.roundResults.length > 0" style="margin-top:16px; background:#f8fafc; border-radius:var(--radius-md); padding:14px; border:1px solid var(--border-color);">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">
+          Round Evaluation Results
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <div ng-repeat="rr in app.roundResults" style="background:white; border-radius:var(--radius-sm); border:1px solid var(--border-color); padding:8px 12px; font-size:0.82rem;">
+            <strong>Round {{rr.roundNo}}: {{rr.roundName}}</strong>
+            <span class="badge" ng-class="{'badge-green': rr.outcome === 'PASSED', 'badge-red': rr.outcome === 'FAILED', 'badge-orange': rr.outcome === 'PENDING'}" style="margin-left:8px;">
+              {{rr.outcome}}
+            </span>
+            <div ng-if="rr.remarks" style="color:var(--text-muted); font-size:0.75rem; margin-top:4px;">{{rr.remarks}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SELECTIONS & OFFERS TAB -->
+  <div ng-if="!loading && activeTab === 'selections'">
+    <div class="card" ng-if="selections.length === 0" style="text-align:center; padding:48px;">
+      <i class="fa-solid fa-award" style="font-size:3rem; color:var(--text-subtle); margin-bottom:14px;"></i>
+      <h3 style="font-size:1.1rem; font-weight:700;">No Offers Yet</h3>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">Keep preparing and applying to drives!</p>
+    </div>
+
+    <div class="card" ng-repeat="s in selections" style="border-left: 6px solid var(--success);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+        <div>
+          <span class="badge badge-green">Official Placement Offer</span>
+          <h2 style="font-size:1.4rem; font-weight:800; color:var(--text-main); margin-top:6px;">{{s.jobRole}} &bull; {{s.companyName}}</h2>
+          <div style="font-size:0.95rem; color:#047857; font-weight:700; margin-top:4px;">
+            💰 Compensation: {{s.packageLpa}} LPA &nbsp;|&nbsp; Location: {{s.location || 'India'}}
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:6px;">
+            Offer Status: <strong>{{s.offerStatus || 'PENDING_STUDENT_RESPONSE'}}</strong>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-success" ng-click="openOfferResponseModal(s, 'ACCEPTED')" ng-disabled="s.responding || s.offerStatus === 'ACCEPTED'">
+            <i class="fa-solid fa-circle-check"></i> {{s.offerStatus === 'ACCEPTED' ? 'Offer Accepted' : 'Accept Offer'}}
+          </button>
+          <button class="btn btn-danger" ng-click="openOfferResponseModal(s, 'DECLINED')" ng-disabled="s.responding || s.offerStatus === 'DECLINED' || s.offerStatus === 'ACCEPTED'">
+            <i class="fa-solid fa-circle-xmark"></i> Decline
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INLINE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" ng-if="confirmModal.show">
+    <div class="modal-content" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-color);">
+        <h3 style="font-size:1.15rem; font-weight:800; color:var(--text-main);">{{confirmModal.title}}</h3>
+        <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.1rem; color:var(--text-muted);" ng-click="confirmModal.show = false"></i>
+      </div>
+
+      <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.5; margin-bottom:24px;">
+        {{confirmModal.message}}
+      </p>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-secondary" ng-click="confirmModal.show = false">Cancel</button>
+        <button type="button" class="btn" ng-class="confirmModal.btnClass" ng-click="confirmModal.onConfirm()">
+          {{confirmModal.btnText}}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,729 @@
+{
+  "info": {
+    "_postman_id": "a576c940-e298-4b71-b01f-d72b21cf5062",
+    "name": "Placement Management Portal (PMP) API Collection",
+    "description": "Comprehensive Postman collection covering end-to-end recruitment lifecycle: registration, login, drive posting, TPO approval, eligibility check, student application, shortlisting, round results, interviews, selection, final list submission, TPO confirmation, offer acceptance, and reporting.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "company_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "student_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "drive_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "application_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "selection_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('admin_token', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin@pmp.edu\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Company Login (TechCorp)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('company_token', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"techcorp@pmp.edu\",\n  \"password\": \"Company@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Student Login (John Doe - CS001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('student_token', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john.cse@pmp.edu\",\n  \"password\": \"Student@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Student Register (New)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex.cse@pmp.edu\",\n  \"password\": \"Student@123\",\n  \"name\": \"Alex Turner\",\n  \"rollNo\": \"CS009\",\n  \"branch\": \"CSE\",\n  \"gradYear\": 2026,\n  \"cgpa\": 8.9,\n  \"activeBacklogs\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register/student",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register", "student"]
+            }
+          }
+        },
+        {
+          "name": "Company Register (New)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cloudscale@pmp.edu\",\n  \"password\": \"Company@123\",\n  \"companyName\": \"CloudScale Networks\",\n  \"contactPerson\": \"Sarah Jenkins\",\n  \"phone\": \"+91-9876543299\",\n  \"website\": \"https://cloudscale.example.com\",\n  \"industry\": \"Cloud Infrastructure\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register/company",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register", "company"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Company Posts Drive",
+      "item": [
+        {
+          "name": "Post Placement Drive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.driveId) {",
+                  "    pm.collectionVariables.set('drive_id', jsonData.data.driveId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobRole\": \"Full Stack Developer\",\n  \"packageRange\": \"12-16 LPA\",\n  \"location\": \"Hyderabad\",\n  \"driveDate\": \"2026-12-10\",\n  \"deadline\": \"2026-12-05T23:59:59\",\n  \"eligibilityCriteria\": {\n    \"allowedBranches\": \"CSE,ECE,IT\",\n    \"minCgpa\": 7.5,\n    \"maxBacklogs\": 0,\n    \"gradYear\": 2026\n  },\n  \"rounds\": [\n    {\n      \"roundNo\": 1,\n      \"roundName\": \"Online Coding Challenge\"\n    },\n    {\n      \"roundNo\": 2,\n      \"roundName\": \"System Design & Technical Interview\"\n    },\n    {\n      \"roundNo\": 3,\n      \"roundName\": \"Culture Fit & HR Interview\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/company/drives",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "drives"]
+            }
+          }
+        },
+        {
+          "name": "Get Company Drives",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/company/drives",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "drives"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin Approves Drive",
+      "item": [
+        {
+          "name": "Get Pending Drives",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/drives/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "drives", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Approve Drive",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/drives/{{drive_id}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "drives", "{{drive_id}}", "approve"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Student Views Drives & Applies",
+      "item": [
+        {
+          "name": "Get Active Approved Drives (Student View with Eligibility Badges)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/drives",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "drives"]
+            }
+          }
+        },
+        {
+          "name": "Apply to Drive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.applicationId) {",
+                  "    pm.collectionVariables.set('application_id', jsonData.data.applicationId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/drives/{{drive_id}}/apply",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "drives", "{{drive_id}}", "apply"]
+            }
+          }
+        },
+        {
+          "name": "Track Student Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "applications"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Company Shortlists, Rounds, Interviews & Selects",
+      "item": [
+        {
+          "name": "View Drive Applicants (with Filters)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/company/drives/{{drive_id}}/applicants?branch=CSE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "drives", "{{drive_id}}", "applicants"],
+              "query": [
+                {
+                  "key": "branch",
+                  "value": "CSE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Applicants CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/company/drives/{{drive_id}}/applicants/export",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "drives", "{{drive_id}}", "applicants", "export"]
+            }
+          }
+        },
+        {
+          "name": "Shortlist Candidate (APPLIED -> SHORTLISTED)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toStatus\": \"SHORTLISTED\",\n  \"comments\": \"Cleared preliminary resume screening\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/company/applications/{{application_id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "applications", "{{application_id}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Record Round 1 Result (PASSED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roundId\": 1,\n  \"result\": \"PASSED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/company/applications/{{application_id}}/round-results",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "applications", "{{application_id}}", "round-results"]
+            }
+          }
+        },
+        {
+          "name": "Advance to Interview (SHORTLISTED -> INTERVIEW)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toStatus\": \"INTERVIEW\",\n  \"comments\": \"Scheduled for Round 2 Technical Interview\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/company/applications/{{application_id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "applications", "{{application_id}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Select Candidate (INTERVIEW -> SELECTED)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toStatus\": \"SELECTED\",\n  \"comments\": \"Candidate demonstrated exceptional system design and coding skills\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/company/applications/{{application_id}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "applications", "{{application_id}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Submit Final List & TPO Confirmation",
+      "item": [
+        {
+          "name": "Company Submits Final Selection List",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{company_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selections\": [\n    {\n      \"applicationId\": {{application_id}},\n      \"role\": \"Software Development Engineer - 1\",\n      \"packageOffered\": \"14 LPA\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/company/drives/{{drive_id}}/submit-final-list",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "company", "drives", "{{drive_id}}", "submit-final-list"]
+            }
+          }
+        },
+        {
+          "name": "Admin Confirms Selections (Enforces Offer Limit & Marks Placed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.length > 0) {",
+                  "    pm.collectionVariables.set('selection_id', jsonData.data[0].selectionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comments\": \"Verified academic eligibility and confirmed official job offer.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/drives/{{drive_id}}/confirm-selections",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "drives", "{{drive_id}}", "confirm-selections"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Student Responds to Offer",
+      "item": [
+        {
+          "name": "Get Student Selections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/student/selections",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "selections"]
+            }
+          }
+        },
+        {
+          "name": "Accept Placement Offer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offerStatus\": \"ACCEPTED\",\n  \"remarks\": \"Delighted to accept the SDE offer!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/student/selections/{{selection_id}}/offer-response",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "selections", "{{selection_id}}", "offer-response"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Reports & Governance",
+      "item": [
+        {
+          "name": "Get Placement Reports & Statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reports"]
+            }
+          }
+        },
+        {
+          "name": "Export Placement Report CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reports/export",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reports", "export"]
+            }
+          }
+        },
+        {
+          "name": "View Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/audit-logs",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "audit-logs"]
+            }
+          }
+        },
+        {
+          "name": "Broadcast Announcement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Placement Drive Kick-off 2026\",\n  \"message\": \"All 2026 batch students are reminded to verify their profiles and upload current PDF resumes.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/announcements",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "announcements"]
+            }
+          }
+        },
+        {
+          "name": "Get User Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "notifications"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+

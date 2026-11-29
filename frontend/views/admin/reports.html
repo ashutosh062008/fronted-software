@@ -1,0 +1,122 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-chart-simple text-indigo"></i> Placement Analytics & Reports</h1>
+      <p class="page-subtitle">Official statistics on placement rates, compensation distribution, and branch performance.</p>
+    </div>
+
+    <a ng-href="{{getExportUrl()}}" target="_blank" class="btn btn-success">
+      <i class="fa-solid fa-file-csv"></i> Download Official CSV Report
+    </a>
+  </div>
+
+  <div class="spinner" ng-if="loading"></div>
+
+  <div ng-if="!loading && report">
+    <!-- Highlight Metrics Grid -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{report.placedCount || 0}}</div>
+          <div class="stat-label">Total Students Placed</div>
+        </div>
+        <div class="stat-icon emerald"><i class="fa-solid fa-user-graduate"></i></div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{report.totalDrives || 0}}</div>
+          <div class="stat-label">Recruitment Drives</div>
+        </div>
+        <div class="stat-icon indigo"><i class="fa-solid fa-building"></i></div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{report.highestPackage || 0}} <span style="font-size:1rem;">LPA</span></div>
+          <div class="stat-label">Highest CTC Offered</div>
+        </div>
+        <div class="stat-icon amber"><i class="fa-solid fa-award"></i></div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-value">{{report.averagePackage || 0}} <span style="font-size:1rem;">LPA</span></div>
+          <div class="stat-label">Average CTC Offered</div>
+        </div>
+        <div class="stat-icon sky"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+      </div>
+    </div>
+
+    <!-- Branch-wise Breakdown -->
+    <div class="card" style="margin-top:20px;">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-chart-pie text-indigo"></i> Branch-wise Placement Distribution</div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Branch / Department</th>
+              <th>Total Registered</th>
+              <th>Placed Count</th>
+              <th>Placement Rate</th>
+              <th>Average Package</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="b in report.branchStats">
+              <td><strong>{{b.branch}}</strong></td>
+              <td>{{b.totalStudents}}</td>
+              <td><span class="badge badge-green">{{b.placedCount}}</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div style="flex:1; height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
+                    <div style="height:100%; background:var(--primary); width: {{b.placementPercentage}}%;"></div>
+                  </div>
+                  <span style="font-weight:700; font-size:0.8rem;">{{b.placementPercentage}}%</span>
+                </div>
+              </td>
+              <td><strong>{{b.averagePackage}} LPA</strong></td>
+            </tr>
+            <tr ng-if="!report.branchStats || report.branchStats.length === 0">
+              <td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">No branch statistics available yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Company-wise Hiring Table -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-building-circle-check text-sky"></i> Company Recruitment Statistics</div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Company Name</th>
+              <th>Drives Conducted</th>
+              <th>Students Hired</th>
+              <th>Offered Package</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="c in report.companyStats">
+              <td><strong>{{c.companyName}}</strong></td>
+              <td>{{c.drivesCount || 1}}</td>
+              <td><span class="badge badge-indigo">{{c.hiredCount}} Hired</span></td>
+              <td><strong>{{c.packageRange || (c.packageLpa + ' LPA')}}</strong></td>
+            </tr>
+            <tr ng-if="!report.companyStats || report.companyStats.length === 0">
+              <td colspan="4" style="text-align:center; color:var(--text-muted); padding:20px;">No company recruitment records available yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

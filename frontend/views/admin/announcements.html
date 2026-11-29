@@ -1,0 +1,59 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-bullhorn text-indigo"></i> Campus Recruitment Announcements</h1>
+      <p class="page-subtitle">Publish official notices to all registered students and company recruiters.</p>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1fr 2fr; gap:24px;">
+    <!-- Broadcast Form -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-pen-nib text-indigo"></i> Broadcast Notice</div>
+      </div>
+
+      <form ng-submit="publishNotice()">
+        <div class="form-group">
+          <label>Announcement Headline *</label>
+          <input type="text" class="form-control" ng-model="newNotice.title" placeholder="e.g. Google India Drive Schedule Updated" required />
+        </div>
+
+        <div class="form-group">
+          <label>Notice Content *</label>
+          <textarea rows="5" class="form-control" ng-model="newNotice.content" placeholder="Enter notice details, interview instructions, or guidelines..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;" ng-disabled="publishing">
+          <span ng-if="!publishing"><i class="fa-solid fa-paper-plane"></i> Broadcast Notice</span>
+          <span ng-if="publishing"><i class="fa-solid fa-spinner fa-spin"></i> Broadcasting...</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Active Notices List -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-newspaper text-sky"></i> Published Notices ({{announcements.length}})</div>
+      </div>
+
+      <div class="spinner" ng-if="loading"></div>
+
+      <div ng-if="!loading && announcements.length === 0" style="text-align:center; padding:32px; color:var(--text-muted);">
+        No notices published yet.
+      </div>
+
+      <div ng-repeat="a in announcements" style="padding:16px 0; border-bottom:1px solid var(--border-color);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="badge badge-indigo">Official Announcement</span>
+          <span style="font-size:0.75rem; color:var(--text-subtle);">{{a.createdAt | date:'medium'}}</span>
+        </div>
+        <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-main); margin-bottom:4px;">{{a.title}}</h3>
+        <p style="color:var(--text-muted); font-size:0.88rem; line-height:1.5;">{{a.message || a.content}}</p>
+        <div style="font-size:0.75rem; color:var(--text-subtle); margin-top:6px;">
+          Posted by: <strong>{{a.author || 'TPO Admin'}}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

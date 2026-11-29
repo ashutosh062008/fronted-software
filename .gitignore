@@ -1,0 +1,6 @@
+.maven/
+.DS_Store
+Archive/target/
+Archive/uploads/
+*.log
+*.class

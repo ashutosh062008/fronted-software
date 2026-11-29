@@ -1,0 +1,150 @@
+<div class="app-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fa-solid fa-bullhorn text-indigo"></i> Manage Placement Drives</h1>
+      <p class="page-subtitle">Create new recruitment drives with tailored eligibility criteria and interview rounds.</p>
+    </div>
+
+    <button class="btn btn-primary" ng-click="showModal = true">
+      <i class="fa-solid fa-plus"></i> Post New Placement Drive
+    </button>
+  </div>
+
+  <div class="spinner" ng-if="loading"></div>
+
+  <!-- Drives List -->
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap:20px;" ng-if="!loading">
+    <div class="card" ng-repeat="d in drives" style="display:flex; flex-direction:column; justify-content:space-between; margin-bottom:0;">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+          <div>
+            <span class="badge" ng-class="{
+              'badge-green': d.approvalStatus === 'APPROVED',
+              'badge-orange': d.approvalStatus === 'PENDING' || d.approvalStatus === 'PENDING_APPROVAL',
+              'badge-red': d.approvalStatus === 'REJECTED'
+            }">{{d.approvalStatus || 'APPROVED'}}</span>
+            <h2 style="font-size:1.3rem; font-weight:800; color:var(--text-main); margin-top:6px;">{{d.jobRole}}</h2>
+          </div>
+          <span class="badge badge-indigo">
+            💰 {{d.packageRange || (d.packageLpaMin + ' - ' + d.packageLpaMax + ' LPA')}}
+          </span>
+        </div>
+
+        <div style="background:#f8fafc; border-radius:var(--radius-md); padding:12px; font-size:0.82rem; margin-bottom:14px; border:1px solid var(--border-color);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="color:var(--text-muted);"><i class="fa-solid fa-location-dot"></i> Location:</span>
+            <span style="font-weight:700;">{{d.location}}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="color:var(--text-muted);"><i class="fa-solid fa-calendar-day"></i> Drive Date:</span>
+            <span style="font-weight:700;">{{d.driveDate | date:'mediumDate'}}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted);"><i class="fa-solid fa-graduation-cap"></i> Min CGPA:</span>
+            <span style="font-weight:700;">{{d.eligibilityCriteria.minCgpa}}</span>
+          </div>
+        </div>
+
+        <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Interview Rounds:</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
+          <span class="badge badge-gray" ng-repeat="r in d.rounds">
+            R{{r.roundNo}}: {{r.roundName}}
+          </span>
+        </div>
+      </div>
+
+      <div style="padding-top:12px; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end;">
+        <a href="#!/company/applications" class="btn btn-outline-primary btn-sm">
+          <i class="fa-solid fa-users"></i> Open Candidate ATS &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE DRIVE MODAL -->
+  <div class="modal-backdrop" ng-if="showModal">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+        <h2 style="font-size:1.3rem; font-weight:800; color:var(--text-main);">Post Placement Drive</h2>
+        <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.2rem; color:var(--text-muted);" ng-click="showModal = false"></i>
+      </div>
+
+      <form ng-submit="postDrive()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Job Designation *</label>
+            <input type="text" class="form-control" ng-model="newDrive.jobRole" placeholder="Software Engineer" required />
+          </div>
+          <div class="form-group">
+            <label>Package Range *</label>
+            <input type="text" class="form-control" ng-model="newDrive.packageRange" placeholder="10-14 LPA" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" class="form-control" ng-model="newDrive.location" placeholder="Bangalore / Hybrid" required />
+          </div>
+          <div class="form-group">
+            <label>Drive Date *</label>
+            <input type="date" class="form-control" ng-model="newDrive.driveDateStr" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Application Deadline *</label>
+          <input type="datetime-local" class="form-control" ng-model="newDrive.deadlineStr" required />
+        </div>
+
+        <!-- Criteria -->
+        <div style="font-weight:700; font-size:0.95rem; color:var(--primary); margin:18px 0 10px;">
+          <i class="fa-solid fa-sliders"></i> Eligibility Criteria
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Allowed Branches (comma separated) *</label>
+            <input type="text" class="form-control" ng-model="newDrive.eligibilityCriteria.allowedBranches" placeholder="CSE,ECE,IT" required />
+          </div>
+          <div class="form-group">
+            <label>Graduation Year *</label>
+            <input type="number" class="form-control" ng-model="newDrive.eligibilityCriteria.gradYear" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Minimum CGPA *</label>
+            <input type="number" step="0.1" class="form-control" min="0" max="10" ng-model="newDrive.eligibilityCriteria.minCgpa" required />
+          </div>
+          <div class="form-group">
+            <label>Max Backlogs Allowed *</label>
+            <input type="number" class="form-control" min="0" ng-model="newDrive.eligibilityCriteria.maxBacklogs" required />
+          </div>
+        </div>
+
+        <!-- Rounds -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 10px;">
+          <div style="font-weight:700; font-size:0.95rem; color:var(--primary);">
+            <i class="fa-solid fa-diagram-project"></i> Interview & Selection Rounds
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" ng-click="addRound()">+ Add Round</button>
+        </div>
+
+        <div ng-repeat="r in newDrive.rounds" style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+          <span style="font-weight:700; font-size:0.85rem; width:70px;">Round {{r.roundNo}}:</span>
+          <input type="text" class="form-control" ng-model="r.roundName" placeholder="e.g. Technical Interview" required />
+          <button type="button" class="btn btn-danger btn-sm" ng-click="removeRound($index)" ng-if="newDrive.rounds.length > 1">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+
+        <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" ng-click="showModal = false">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit to TPO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
