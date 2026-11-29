@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: pmp-backend
+    runtime: docker
+    plan: free
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: h2
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_CORS_ALLOWED_ORIGIN_PATTERNS
+        value: https://*.netlify.app,http://localhost:*
